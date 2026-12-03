@@ -114,7 +114,7 @@ body.theme-laurel .roman-card {
 .quiz-option-btn {
   transition: all 0.15s ease-in-out;
 }
-.quiz-option-btn:hover {
+.quiz-option-btn:hover:not(:disabled) {
   border-color: #C5A059;
   background-color: #FFFDF9;
   transform: translateY(-1px);
@@ -176,7 +176,7 @@ body.theme-laurel .roman-card {
       </div>
       <div class="flex items-center space-x-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
         <i class="fa-solid fa-fire text-amber-500 animate-pulse"></i>
-        <span id="streakCounter" class="font-bold text-amber-900">1 Dag</span>
+        <span id="streakCounter" class="font-bold text-amber-900">0 Dagen</span>
       </div>
       <div class="flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full shadow-sm">
         <i class="fa-solid fa-gem text-emerald-600"></i>
@@ -250,7 +250,7 @@ body.theme-laurel .roman-card {
     </div>
 
     <!-- WORD CATEGORIES & TOPICS GRID -->
-    <div class="roman-card rounded-2xl p-5 space-y-4">
+    <div id="topicsSelectionCard" class="roman-card rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-3">
         <div class="flex items-center space-x-2">
           <i class="fa-solid fa-layer-group text-roman-red text-lg"></i>
@@ -267,6 +267,14 @@ body.theme-laurel .roman-card {
       </div>
       
       <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+
+    <div id="endingsModeInfoCard" class="hidden roman-card rounded-2xl p-5 space-y-2 border-l-4 border-roman-gold">
+      <div class="flex items-center space-x-2 text-roman-goldDark font-cinzel font-bold text-base">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Modus: Losse Uitgangen & Kenletters</span>
+      </div>
+      <p id="endingsModeDesc" class="text-xs text-stone-600">Je oefent nu alle naamvalsuitgangen en werkwoordsuitgangen/kenletters die horen bij <strong>Klas 2</strong>. Elke vraag heeft 3 trapsgewijze hints om je op weg te helpen!</p>
     </div>
 
     <div id="noticeBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold text-center shadow-sm"></div>
@@ -430,14 +438,15 @@ body.theme-laurel .roman-card {
   <div id="quizBox" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-2 border-roman-gold overflow-hidden flex flex-col max-h-[92vh] transition-all">
     
     <div class="p-4 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 flex-wrap gap-y-1">
         <span id="quizCounter" class="text-xs font-bold text-stone-600 bg-stone-200 px-2.5 py-1 rounded-full">1 / 10</span>
         <span id="quizTopicBadge" class="text-xs font-bold text-roman-red bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">filia</span>
+        <span id="quizRetryBadge" class="hidden text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-full"><i class="fa-solid fa-rotate-right mr-1"></i>Herhaling</span>
       </div>
       <div class="flex items-center space-x-2">
-        <button id="hintBtn" onclick="useHint()" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg border border-amber-300 transition flex items-center space-x-1" title="-2 XP voor een hint">
+        <button id="hintBtn" onclick="useHint()" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg border border-amber-300 transition flex items-center space-x-1 disabled:opacity-40 disabled:cursor-not-allowed" title="-2 XP voor een hint">
           <i class="fa-solid fa-lightbulb text-amber-500"></i>
-          <span>Hint (-2 XP)</span>
+          <span id="hintBtnLabel">Hint (-2 XP)</span>
         </button>
         <button onclick="closeQuiz()" class="text-stone-400 hover:text-stone-800 text-lg w-8 h-8 rounded-full flex items-center justify-center hover:bg-stone-200 transition">
           <i class="fa-solid fa-xmark"></i>
@@ -449,20 +458,21 @@ body.theme-laurel .roman-card {
       <div id="quizProgressBar" class="gold-gradient h-1.5 transition-all duration-300" style="width: 10%"></div>
     </div>
 
-    <div class="p-6 overflow-y-auto flex-grow space-y-5">
+    <!-- Active Question View -->
+    <div id="quizActiveView" class="p-6 overflow-y-auto flex-grow space-y-5">
       <div class="text-center space-y-2">
         <p id="quizQuestionText" class="text-xs text-stone-500 uppercase tracking-wider font-semibold">Wat is de Latijnse vorm van:</p>
         <h3 id="quizStemWord" class="font-serif font-bold text-3xl sm:text-4xl text-stone-900 tracking-wide">filia</h3>
-        <p id="quizFormDemand" class="text-base text-roman-red font-bold font-cinzel">2e nm. enk. (genitivus)</p>
+        <p id="quizFormDemand" class="text-base text-roman-red font-bold font-cinzel">gen. enk.</p>
       </div>
 
-      <div id="quizHintBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-medium text-center shadow-inner"></div>
+      <div id="quizHintBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-medium text-left space-y-1.5 shadow-inner"></div>
 
       <!-- Multiple Choice Options or Typing Input -->
       <div id="quizInputContainer" class="space-y-3 pt-2">
         <div id="quizOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <div id="quizTypingContainer" class="hidden space-y-3 text-center">
-          <input type="text" id="typingAnswerInput" placeholder="Typ het antwoord in..." class="w-full px-4 py-3 border-2 border-stone-300 rounded-xl text-center text-lg font-serif font-bold text-stone-900 outline-none focus:border-roman-gold shadow-sm">
+          <input type="text" id="typingAnswerInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Typ het antwoord in..." class="w-full px-4 py-3 border-2 border-stone-300 rounded-xl text-center text-lg font-serif font-bold text-stone-900 outline-none focus:border-roman-gold shadow-sm disabled:bg-stone-100 disabled:text-stone-600">
         </div>
       </div>
 
@@ -473,10 +483,50 @@ body.theme-laurel .roman-card {
       </div>
     </div>
 
-    <div class="p-4 bg-stone-50 border-t border-stone-200 flex justify-between items-center">
+    <!-- Summary / End View -->
+    <div id="quizSummaryView" class="hidden p-6 overflow-y-auto flex-grow space-y-5 text-center">
+      <div class="w-16 h-16 rounded-full gold-gradient mx-auto flex items-center justify-center text-white text-2xl shadow-lg">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 id="summaryTitle" class="font-cinzel text-2xl font-black text-stone-900">Oefening Voltooid!</h3>
+        <p id="summarySubtitle" class="text-xs text-stone-500">Optime! Hier is je overzicht van deze sessie.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200">
+          <div class="text-[11px] text-stone-500 font-semibold uppercase">Direct Goed</div>
+          <div id="summaryScoreVal" class="font-cinzel text-xl font-black text-stone-900 mt-0.5">8 / 10</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[11px] text-emerald-700 font-semibold uppercase">Verdiende XP</div>
+          <div id="summaryXpVal" class="font-cinzel text-xl font-black text-emerald-800 mt-0.5">+40 XP</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] text-amber-800 font-semibold uppercase">Herhaald</div>
+          <div id="summaryRetryVal" class="font-cinzel text-xl font-black text-amber-900 mt-0.5">2x</div>
+        </div>
+      </div>
+
+      <div id="summaryMistakesSection" class="hidden text-left space-y-2">
+        <h4 class="font-cinzel text-xs font-bold text-roman-red uppercase tracking-wider">Aandachtspunten (eerder fout beantwoord):</h4>
+        <div id="summaryMistakesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <div id="quizFooterActive" class="p-4 bg-stone-50 border-t border-stone-200 flex justify-between items-center">
       <span class="text-[11px] text-stone-400 italic hidden sm:inline">Druk op Enter ↵ om te bevestigen / door te gaan</span>
       <button id="quizActionBtn" onclick="handleQuizAction()" class="ml-auto px-6 py-2.5 gold-gradient text-white text-xs font-bold rounded-xl shadow hover:opacity-95 transition disabled:opacity-40">
         Controleer
+      </button>
+    </div>
+
+    <div id="quizFooterSummary" class="hidden p-4 bg-stone-50 border-t border-stone-200 flex flex-wrap justify-end gap-2">
+      <button id="summaryRestartBtn" onclick="restartCurrentQuiz()" class="px-5 py-2.5 bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold rounded-xl shadow transition">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Nog een keer
+      </button>
+      <button onclick="closeQuiz()" class="px-6 py-2.5 gold-gradient text-white text-xs font-bold rounded-xl shadow hover:opacity-95 transition">
+        Sluiten
       </button>
     </div>
   </div>
@@ -544,139 +594,205 @@ function playSound(type) {
 
 let appState = {
   xp: 0,
-  streak: 1,
+  streak: 0,
   lastDailyDate: '',
   level: 2,
   practiceType: 'words',
   activeTheme: 'default',
-  selectedTopics: []
+  selectedTopics: [],
+  mastery: {} // { [topicId]: { correct: number, total: number } }
 };
 
 let currentQuiz = {
   mode: 'mc',
   questions: [],
   currentIndex: 0,
-  score: 0,
+  initialCount: 10,
+  firstTryScore: 0,
+  earnedXp: 0,
+  mistakes: [],
   selected: null,
-  state: 'answering', // 'answering' or 'feedback'
+  state: 'answering', // 'answering', 'feedback', 'summary'
   isDaily: false,
-  usedHint: false
+  hintsUsedForQuestion: 0
 };
 
-const DATABASE = {
-  noun: {
-    filia: {
-      level: 1, title: 'filia (a-stam vrl.)', type: 'noun', groupName: 'a-stam', stem: 'fili-', forms: {
-        'nom. enk.': 'filia', 'gen. enk.': 'filiae', 'dat. enk.': 'filiae', 'acc. enk.': 'filiam', 'abl. enk.': 'filia',
-        'nom. mv.': 'filiae', 'gen. mv.': 'filiarum', 'dat. mv.': 'filiis', 'acc. mv.': 'filias', 'abl. mv.': 'filiis'
-      }
-    },
-    dominus: {
-      level: 1, title: 'dominus (o-stam us mnl.)', type: 'noun', groupName: 'o-stam (us)', stem: 'domin-', forms: {
-        'nom. enk.': 'dominus', 'gen. enk.': 'domini', 'dat. enk.': 'domino', 'acc. enk.': 'dominum', 'abl. enk.': 'domino',
-        'nom. mv.': 'domini', 'gen. mv.': 'dominorum', 'dat. mv.': 'dominis', 'acc. mv.': 'dominos', 'abl. mv.': 'dominis'
-      }
-    },
-    bellum: {
-      level: 1, title: 'bellum (o-stam um onz.)', type: 'noun', groupName: 'o-stam (um)', stem: 'bell-', forms: {
-        'nom. enk.': 'bellum', 'gen. enk.': 'belli', 'dat. enk.': 'bello', 'acc. enk.': 'bellum', 'abl. enk.': 'bello',
-        'nom. mv.': 'bella', 'gen. mv.': 'bellorum', 'dat. mv.': 'bellis', 'acc. mv.': 'bella', 'abl. mv.': 'bellis'
-      }
-    },
-    urbs: {
-      level: 2, title: 'urbs (3e groep vrl.)', type: 'noun', groupName: '3e groep', stem: 'urb-', forms: {
-        'nom. enk.': 'urbs', 'gen. enk.': 'urbis', 'dat. enk.': 'urbi', 'acc. enk.': 'urbem', 'abl. enk.': 'urbe',
-        'nom. mv.': 'urbes', 'gen. mv.': 'urbium', 'dat. mv.': 'urbibus', 'acc. mv.': 'urbes', 'abl. mv.': 'urbibus'
-      }
-    },
-    nomen: {
-      level: 2, title: 'nomen (3e groep onz.)', type: 'noun', groupName: '3e groep (onzijdig)', stem: 'nomin-', forms: {
-        'nom. enk.': 'nomen', 'gen. enk.': 'nominis', 'dat. enk.': 'nomini', 'acc. enk.': 'nomen', 'abl. enk.': 'nomine',
-        'nom. mv.': 'nomina', 'gen. mv.': 'nominum', 'dat. mv.': 'nominibus', 'acc. mv.': 'nomina', 'abl. mv.': 'nominibus'
-      }
-    },
-    manus: {
-      level: 3, title: 'manus (u-stam vrl.)', type: 'noun', groupName: 'u-stam', stem: 'man-', forms: {
-        'nom. enk.': 'manus', 'gen. enk.': 'manus', 'dat. enk.': 'manui', 'acc. enk.': 'manum', 'abl. enk.': 'manu',
-        'nom. mv.': 'manus', 'gen. mv.': 'manuum', 'dat. mv.': 'manibus', 'acc. mv.': 'manus', 'abl. mv.': 'manibus'
-      }
-    },
-    res: {
-      level: 3, title: 'res (e-stam vrl.)', type: 'noun', groupName: 'e-stam', stem: 'r-', forms: {
-        'nom. enk.': 'res', 'gen. enk.': 'rei', 'dat. enk.': 'rei', 'acc. enk.': 'rem', 'abl. enk.': 're',
-        'nom. mv.': 'res', 'gen. mv.': 'rerum', 'dat. mv.': 'rebus', 'acc. mv.': 'res', 'abl. mv.': 'rebus'
-      }
-    }
-  },
-  verb: {
-    salutare: {
-      level: 1, title: 'salutare (a-stam)', type: 'verb', conjugation: '1e vervoeging', stem: 'salut-', forms: {
-        f1: { name: 'praesens 1e pers. enk.', val: 'saluto', expl: 'Praesens: stam + -o' },
-        f2: { name: 'praesens 2e pers. enk.', val: 'salutas', expl: 'Praesens: stam + -s' },
-        f3: { name: 'praesens 3e pers. enk.', val: 'salutat', expl: 'Praesens: stam + -t' },
-        f4: { name: 'imperfectum 1e pers. enk.', val: 'salutabam', expl: 'Imperfectum: stam + -bam' },
-        f5: { name: 'imperfectum 3e pers. enk.', val: 'salutabat', expl: 'Imperfectum: stam + -bat' },
-        f6: { name: 'perfectum 1e pers. enk.', val: 'salutavi', expl: 'Perfectum: v-stam + -i' },
-        f7: { name: 'perfectum 3e pers. enk.', val: 'salutavit', expl: 'Perfectum: v-stam + -it' },
-        f8: { name: 'plusquamperf. 1e pers. enk.', val: 'salutaveram', expl: 'Plusquamperf.: v-stam + -eram' },
-        f9: { name: 'futurum 3e pers. enk.', val: 'salutabit', expl: 'Futurum: stam + -bit' }
-      }
-    }
-  },
-  adj: {
-    fortis: {
-      level: 2, title: 'fortis (3e groep)', type: 'adj', groupName: '3e groep', stem: 'fort-', forms: {
-        'nom. mnl./vrl. enk.': 'fortis', 'nom. onz. enk.': 'forte', 'gen. enk.': 'fortis',
-        'acc. mnl./vrl. enk.': 'fortem', 'nom. onz. mv.': 'fortia', 'gen. mv.': 'fortium'
-      }
-    }
-  },
-  pronoun: {
-    is: {
-      level: 2, title: 'is, ea, id', type: 'pronoun', groupName: 'Aanwijzend / Persoonlijk', stem: 'e-/i-', forms: {
-        'nom. mnl. enk.': 'is', 'nom. vrl. enk.': 'ea', 'nom. onz. enk.': 'id', 'gen. enk.': 'eius'
-      }
-    },
-    hic: {
-      level: 2, title: 'hic, haec, hoc', type: 'pronoun', groupName: 'Aanwijzend', stem: 'h-', forms: {
-        'nom. mnl. enk.': 'hic', 'nom. vrl. enk.': 'haec', 'nom. onz. enk.': 'hoc', 'gen. enk.': 'huius'
-      }
-    },
-    qui: {
-      level: 2, title: 'qui, quae, quod', type: 'pronoun', groupName: 'Betrekkelijk', stem: 'qu-', forms: {
-        'nom. mnl. enk.': 'qui', 'nom. vrl. enk.': 'quae', 'nom. onz. enk.': 'quod', 'gen. enk.': 'cuius'
-      }
-    }
-  }
-};
-
+/* UITGEBREIDE LOSSE UITGANGEN DATABASE (Klas 1, 2 & 3+) MET TRAPSGEWIJZE HINTS */
 const ENDINGS_DB = [
-  { level: 1, category: 'Praes. act.', prompt: '1e pers. enk. (ik)', answer: '-o', expl: 'Standaard uitgang 1e pers. enk.', hints: [
-    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt. Je zoekt de eerste uit het rijtje.',
-    'Denk aan salutO: bij "ik" hoort de korte klank aan het eind van het woord.',
-    'Het is de enige uitgang in het praesens-rijtje die uit een klinker bestaat.'
-  ] },
-  { level: 1, category: 'Praes. act.', prompt: '2e pers. enk. (jij)', answer: '-s', expl: 'Standaard uitgang 2e pers. enk.', hints: [
-    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt. Je zoekt de tweede uit het rijtje.',
+  // Klas 1: Naamvallen a-stam & o-stam
+  { level: 1, category: 'a-stam (filia)', prompt: 'nominativus enkelvoud', answer: '-a', expl: 'Standaard uitgang nominativus enk. vrouwelijk (filia).', hints: [
+    'Denk aan het voorbeeldwoord filia: de nominativus enkelvoud is gelijk aan de woordenboekvorm.',
+    'Het rijtje enkelvoud van de a-stam begint met: -a · -ae · -ae · -am · -a.',
+    'Het is één enkele korte klinker: de eerste letter van het alfabet.'
+  ]},
+  { level: 1, category: 'a-stam (filia)', prompt: 'genitivus enkelvoud', answer: '-ae', expl: 'Genitivus enk. van de a-stam eindigt op -ae (filiae).', hints: [
+    'Het rijtje enkelvoud van de a-stam gaat: -a · -ae · -ae · -am · -a.',
+    'De genitivus en dativus enkelvoud van filia hebben precies dezelfde uitgang.',
+    'De uitgang bestaat uit twee klinkers: een a gevolgd door een e.'
+  ]},
+  { level: 1, category: 'a-stam (filia)', prompt: 'accusativus enkelvoud', answer: '-am', expl: 'Accusativus enk. van de a-stam eindigt op -am (filiam).', hints: [
+    'Bijna elke accusativus enkelvoud (mnl./vrl.) in het Latijn eindigt op de letter -m.',
+    'Plak een -m achter de stamklinker van de a-stam (filia...).',
+    'De uitgang bestaat uit twee letters: -a + -m.'
+  ]},
+  { level: 1, category: 'a-stam (filia)', prompt: 'genitivus meervoud', answer: '-arum', expl: 'Genitivus mv. van de a-stam eindigt op -arum (filiarum).', hints: [
+    'De genitivus meervoud van de 1e en 2e declinatie eindigt altijd op -rum.',
+    'Voor -rum staat de kenklinker van de a-stam (fili...rum).',
+    'Het rijtje meervoud van filia is: -ae · -arum · -is · -as · -is.'
+  ]},
+  { level: 1, category: 'a-stam (filia)', prompt: 'dativus / ablativus meervoud', answer: '-is', expl: 'Dativus en ablativus mv. van de a-stam en o-stam eindigen op -is.', hints: [
+    'De dativus en ablativus meervoud zijn in alle groepen aan elkaar gelijk.',
+    'In de a-stam en o-stam is deze uitgang heel kort (slechts twee letters).',
+    'Denk aan filiIS en dominIS: een i gevolgd door een s.'
+  ]},
+  { level: 1, category: 'o-stam (dominus)', prompt: 'nominativus enkelvoud (mnl.)', answer: '-us', expl: 'Nominativus enk. mannelijk van de o-stam eindigt op -us (dominus).', hints: [
+    'Denk aan het standaardwoord dominus of servus.',
+    'Het rijtje enkelvoud van dominus begint met: -us · -i · -o · -um · -o.',
+    'De uitgang bestaat uit een u gevolgd door een s.'
+  ]},
+  { level: 1, category: 'o-stam (dominus)', prompt: 'genitivus enkelvoud', answer: '-i', expl: 'Genitivus enk. van de o-stam eindigt op -i (domini, belli).', hints: [
+    'Deze uitgang is gelijk aan de nominativus meervoud van dominus.',
+    'Het rijtje enkelvoud van dominus is: -us · -i · -o · -um · -o.',
+    'Het is één enkele klinker: de letter i.'
+  ]},
+  { level: 1, category: 'o-stam (dominus)', prompt: 'dativus / ablativus enkelvoud', answer: '-o', expl: 'Dativus en ablativus enk. van de o-stam eindigen op -o (domino, bello).', hints: [
+    'In de o-stam zijn dativus en ablativus enkelvoud aan elkaar gelijk.',
+    'De stam zelf heet de o-stam — en dat is ook precies de uitgang.',
+    'Denk aan dominO en bellO: één enkele letter o.'
+  ]},
+  { level: 1, category: 'o-stam (bellum)', prompt: 'nominativus / accusativus meervoud (onz.)', answer: '-a', expl: 'Onzijdig meervoud (nom. en acc.) eindigt in het Latijn altijd op -a (bella).', hints: [
+    'Voor alle onzijdige woorden geldt: nominativus en accusativus zijn gelijk, en in het meervoud eindigen ze op dezelfde klinker.',
+    'Denk aan bellA, nominA en templA.',
+    'Het is één enkele klinker: de letter a.'
+  ]},
+
+  // Klas 1: Werkwoorden Praesens & Imperfectum
+  { level: 1, category: 'Praesens actief', prompt: '1e pers. enk. (ik)', answer: '-o', expl: 'Standaard uitgang 1e pers. enk. praesens actief (saluto, moneo).', hints: [
+    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt.',
+    'Denk aan salutO: bij "ik" hoort een korte klinker aan het eind.',
+    'Het is één enkele klinker: de letter o.'
+  ]},
+  { level: 1, category: 'Praesens actief', prompt: '2e pers. enk. (jij)', answer: '-s', expl: 'Standaard uitgang 2e pers. enk. (salutas, mones).', hints: [
+    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt.',
     'Denk aan salutaS: bij "jij" hoort een s aan het eind.',
-    'In het praesens-rijtje staat deze uitgang tussen -o en -t. Het is een enkele medeklinker.'
-  ] },
-  { level: 1, category: 'Praes. act.', prompt: '3e pers. enk. (hij/zij)', answer: '-t', expl: 'Standaard uitgang 3e pers. enk.', hints: [
-    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt. Je zoekt de derde uit het rijtje.',
-    'Denk aan salutaT: bij "hij/zij" hoort een t aan het eind, net als in "hij loopt".',
-    'Vergelijk het Nederlands: "hij loopt" eindigt op dezelfde letter als de Latijnse uitgang.'
-  ] },
-  { level: 1, category: 'Imperf.', prompt: 'Kenletter imperfectum', answer: '-ba-', expl: 'Kenmerk van het imperfectum.', hints: [
+    'Het is één enkele medeklinker: de letter s.'
+  ]},
+  { level: 1, category: 'Praesens actief', prompt: '3e pers. enk. (hij/zij)', answer: '-t', expl: 'Standaard uitgang 3e pers. enk. (salutat, monet).', hints: [
+    'Het rijtje uitgangen van het praesens gaat: -o · -s · -t · -mus · -tis · -nt.',
+    'Vergelijk het Nederlands: "hij loopT" eindigt op dezelfde letter.',
+    'Het is één enkele medeklinker: de letter t.'
+  ]},
+  { level: 1, category: 'Praesens actief', prompt: '1e pers. mv. (wij)', answer: '-mus', expl: 'Standaard uitgang 1e pers. mv. (salutamus).', hints: [
+    'Het rijtje meervoud van het praesens is: -mus · -tis · -nt.',
+    'Denk aan salutaMUS ("wij groeten").',
+    'De uitgang begint met een m en eindigt op -us.'
+  ]},
+  { level: 1, category: 'Praesens actief', prompt: '2e pers. mv. (jullie)', answer: '-tis', expl: 'Standaard uitgang 2e pers. mv. (salutatis).', hints: [
+    'Het rijtje meervoud van het praesens is: -mus · -tis · -nt.',
+    'Denk aan salutaTIS ("jullie groeten").',
+    'De uitgang bestaat uit drie letters: t - i - s.'
+  ]},
+  { level: 1, category: 'Praesens actief', prompt: '3e pers. mv. (zij)', answer: '-nt', expl: 'Standaard uitgang 3e pers. mv. (salutant).', hints: [
+    'Het rijtje meervoud van het praesens is: -mus · -tis · -nt.',
+    'Denk aan salutaNT ("zij groeten").',
+    'De uitgang bestaat uit twee medeklinkers: n gevolgd door t.'
+  ]},
+  { level: 1, category: 'Imperfectum', prompt: 'kenmerk imperfectum', answer: '-ba-', expl: 'Kenmerk van het imperfectum (salutabam, monebam).', hints: [
     'Imperfectum: stam + kenmerk + persoonsuitgang. Denk aan salutaBAm, salutaBAs, salutaBAt.',
-    'Het kenmerk van het imperfectum staat tússen de stam en de persoonsuitgang, en bestaat uit twee letters.',
-    'Het rijtje van het imperfectum begint met -bam, -bas, -bat. Wat hebben die gemeen?'
-  ] }
+    'Het kenmerk staat tussen de stam en de persoonsuitgang en bestaat uit twee letters.',
+    'De letters zijn b en a.'
+  ]},
+
+  // Klas 2: 3e groep naamvallen & Perfectum / Plusquamperfectum / Futurum
+  { level: 2, category: '3e groep (urbs/nomen)', prompt: 'genitivus enkelvoud', answer: '-is', expl: 'Genitivus enk. van de 3e groep eindigt op -is (urbis, nominis).', hints: [
+    'Denk aan urbIS en nominIS: deze uitgang gebruik je ook om de stam van een woord uit de 3e groep te vinden.',
+    'Het rijtje enkelvoud van urbs is: -s · -is · -i · -em · -e.',
+    'De uitgang bestaat uit een i gevolgd door een s.'
+  ]},
+  { level: 2, category: '3e groep (urbs/nomen)', prompt: 'accusativus enkelvoud (mnl./vrl.)', answer: '-em', expl: 'Accusativus enk. mnl./vrl. van de 3e groep eindigt op -em (urbem).', hints: [
+    'Net als -am en -um eindigt ook deze accusativus enkelvoud op een -m.',
+    'Het rijtje enkelvoud van urbs is: -s · -is · -i · -em · -e.',
+    'De uitgang bestaat uit een e gevolgd door een m.'
+  ]},
+  { level: 2, category: '3e groep (urbs/nomen)', prompt: 'ablativus enkelvoud', answer: '-e', expl: 'Ablativus enk. van zelfstandige naamwoorden uit de 3e groep eindigt op -e (urbe, nomine).', hints: [
+    'Het rijtje enkelvoud van urbs is: -s · -is · -i · -em · -e.',
+    'Denk aan urbE en nominE (let op: bij bijvoeglijke naamwoorden zoals fortis is dit -i).',
+    'Het is één enkele klinker: de letter e.'
+  ]},
+  { level: 2, category: '3e groep (urbs/nomen)', prompt: 'dativus / ablativus meervoud', answer: '-ibus', expl: 'Dativus en ablativus mv. van de 3e groep eindigen op -ibus (urbibus, nominibus).', hints: [
+    'In de 3e, 4e en 5e groep eindigen dativus en ablativus meervoud op -bus.',
+    'Voor -bus komt in de 3e groep nog een verbindingsklinker -i-.',
+    'Denk aan urbIBUS en nominIBUS.'
+  ]},
+  { level: 2, category: 'Perfectum actief', prompt: '1e pers. enk. (ik)', answer: '-i', expl: 'Uitgang 1e pers. enk. perfectum actief (salutavi, monui).', hints: [
+    'De rij uitgangen van het perfectum actief is: -i · -isti · -it · -imus · -istis · -erunt.',
+    'Denk aan Julius Caesar: "Veni, vidI, vicI" (ik kwam, ik zag, ik overwon).',
+    'Het is één enkele klinker: de letter i.'
+  ]},
+  { level: 2, category: 'Perfectum actief', prompt: '2e pers. enk. (jij)', answer: '-isti', expl: 'Uitgang 2e pers. enk. perfectum actief (salutavisti).', hints: [
+    'De rij uitgangen van het perfectum actief is: -i · -isti · -it · -imus · -istis · -erunt.',
+    'Denk aan salutaVISTI ("jij hebt gegroet").',
+    'De uitgang heeft vier letters en begint met i-s-t...'
+  ]},
+  { level: 2, category: 'Perfectum actief', prompt: '3e pers. mv. (zij)', answer: '-erunt', expl: 'Uitgang 3e pers. mv. perfectum actief (salutaverunt).', hints: [
+    'De rij uitgangen van het perfectum actief is: -i · -isti · -it · -imus · -istis · -erunt.',
+    'Denk aan salutaVERUNT ("zij hebben gegroet").',
+    'De uitgang eindigt op -nt en begint met -eru...'
+  ]},
+  { level: 2, category: 'Plusquamperfectum', prompt: 'kenmerk plusquamperfectum', answer: '-era-', expl: 'Perfectumstam + -era- + persoonsuitgang (salutaveram).', hints: [
+    'Het plusquamperfectum wordt gevormd met de perfectumstam + de verleden tijd van esse (eram, eras, erat...).',
+    'Denk aan salutaVERAm, salutaVERAs, salutaVERAt.',
+    'De drie kenletters zijn e - r - a.'
+  ]},
+  { level: 2, category: 'Futurum (1e/2e groep)', prompt: 'kenmerk futurum (a- en e-stam)', answer: '-bi-', expl: 'In de a- en e-stam heeft het futurum -bo, -bi-s, -bi-t, -bi-mus, -bi-tis, -bu-nt.', hints: [
+    'Denk aan salutaBIs, salutaBIt, salutaBImus ("jij/hij/wij zullen groeten").',
+    'Bij 1e enk. is het -bo en bij 3e mv. -bu-, maar bij de overige vier vormen is het dezelfde tweeletterige combinatie.',
+    'De letters zijn b en i.'
+  ]},
+
+  // Klas 3+: u-stam, e-stam & Passieve uitgangen
+  { level: 3, category: 'u-stam (manus)', prompt: 'genitivus meervoud', answer: '-uum', expl: 'Genitivus mv. van de u-stam eindigt op -uum (manuum).', hints: [
+    'Het meervoud van manus is: -us · -uum · -ibus · -us · -ibus.',
+    'De stamklinker -u- blijft behouden voor de meervoudsuitgang -um.',
+    'Denk aan manUUM: dubbele u gevolgd door een m.'
+  ]},
+  { level: 3, category: 'e-stam (res)', prompt: 'genitivus / dativus enkelvoud', answer: '-ei', expl: 'Genitivus en dativus enk. van de e-stam eindigen op -ei (rei, diei).', hints: [
+    'Het enkelvoud van res is: -es · -ei · -ei · -em · -e.',
+    'De stamklinker -e- wordt gevolgd door de uitgang -i.',
+    'Denk aan rEI en diEI.'
+  ]},
+  { level: 3, category: 'Passief (praes./imperf./fut.)', prompt: '1e pers. enk. passief (ik word...)', answer: '-r / -or', expl: '1e pers. enk. passief eindigt op -or (praesens/futurum) of -r (imperfectum).', hints: [
+    'Vergelijk actief saluto / salutabam met passief salutor / salutabar.',
+    'De kenmerkende passieve letter voor "ik" is de r.',
+    'Noteer -r of -or (beide worden goed gerekend).'
+  ]},
+  { level: 3, category: 'Passief (praes./imperf./fut.)', prompt: '2e pers. enk. passief (jij wordt...)', answer: '-ris', expl: 'Uitgang 2e pers. enk. passief (salutaris, salutabaris).', hints: [
+    'Het passieve rijtje uitgangen is: -r/-or · -ris · -tur · -mur · -mini · -ntur.',
+    'Denk aan salutaRIS ("jij wordt gegroet").',
+    'De uitgang bestaat uit drie letters: r - i - s.'
+  ]},
+  { level: 3, category: 'Passief (praes./imperf./fut.)', prompt: '3e pers. enk. passief (hij/zij wordt...)', answer: '-tur', expl: 'Uitgang 3e pers. enk. passief (salutatur, salutabatur).', hints: [
+    'Het passieve rijtje uitgangen is: -r/-or · -ris · -tur · -mur · -mini · -ntur.',
+    'Plak -ur achter de actieve 3e persoon enkelvoud (-t).',
+    'De uitgang is -tur.'
+  ]},
+  { level: 3, category: 'Passief (praes./imperf./fut.)', prompt: '2e pers. mv. passief (jullie worden...)', answer: '-mini', expl: 'Uitgang 2e pers. mv. passief (salutamini, salutabamini).', hints: [
+    'Het passieve rijtje uitgangen is: -r/-or · -ris · -tur · -mur · -mini · -ntur.',
+    'Denk aan salutaMINI ("jullie worden gegroet").',
+    'De uitgang bestaat uit vier letters: m - i - n - i.'
+  ]},
+  { level: 3, category: 'Passief (praes./imperf./fut.)', prompt: '3e pers. mv. passief (zij worden...)', answer: '-ntur', expl: 'Uitgang 3e pers. mv. passief (salutantur, salutabantur).', hints: [
+    'Het passieve rijtje uitgangen is: -r/-or · -ris · -tur · -mur · -mini · -ntur.',
+    'Plak -ur achter de actieve 3e persoon meervoud (-nt).',
+    'De uitgang is -ntur.'
+  ]}
 ];
 
-/* ALL 32 GRAMMAR ACCORDION DEFINITIONS */
+/* GEDEELDE GRAMMATICA DATABASE (OVERZICHT + QUIZ IN ÉÉN BRON)
+   Bevat alle 32 originele rijtjes + bonus, monere, regere, audire en esse */
 const GRAMMAR_ACCORDION_DATA = [
   // 1. filia
-  { id: 'filia', label: 'filia', category: 'Zelfstandig Nw', subtitle: 'a-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'filia', level: 1, cat: 'noun', stem: 'fili-', label: 'filia', category: 'Zelfstandig Nw', subtitle: 'a-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'filia', 'filiae'],
     ['Genitivus', 'filiae', 'filiarum'],
     ['Dativus', 'filiae', 'filiis'],
@@ -684,7 +800,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'filia', 'filiis']
   ]},
   // 2. dominus
-  { id: 'dominus', label: 'dominus', category: 'Zelfstandig Nw', subtitle: 'o-stam (mannelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'dominus', level: 1, cat: 'noun', stem: 'domin-', label: 'dominus', category: 'Zelfstandig Nw', subtitle: 'o-stam (mannelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'dominus', 'domini'],
     ['Genitivus', 'domini', 'dominorum'],
     ['Dativus', 'domino', 'dominis'],
@@ -692,7 +808,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'domino', 'dominis']
   ]},
   // 3. bellum
-  { id: 'bellum', label: 'bellum', category: 'Zelfstandig Nw', subtitle: 'o-stam (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'bellum', level: 1, cat: 'noun', stem: 'bell-', label: 'bellum', category: 'Zelfstandig Nw', subtitle: 'o-stam (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'bellum', 'bella'],
     ['Genitivus', 'belli', 'bellorum'],
     ['Dativus', 'bello', 'bellis'],
@@ -700,7 +816,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'bello', 'bellis']
   ]},
   // 4. urbs
-  { id: 'urbs', label: 'urbs', category: 'Zelfstandig Nw', subtitle: '3e groep (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'urbs', level: 2, cat: 'noun', stem: 'urb-', label: 'urbs', category: 'Zelfstandig Nw', subtitle: '3e groep (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'urbs', 'urbes'],
     ['Genitivus', 'urbis', 'urbium'],
     ['Dativus', 'urbi', 'urbibus'],
@@ -708,7 +824,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'urbe', 'urbibus']
   ]},
   // 5. nomen
-  { id: 'nomen', label: 'nomen', category: 'Zelfstandig Nw', subtitle: '3e groep (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'nomen', level: 2, cat: 'noun', stem: 'nomin-', label: 'nomen', category: 'Zelfstandig Nw', subtitle: '3e groep (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'nomen', 'nomina'],
     ['Genitivus', 'nominis', 'nominum'],
     ['Dativus', 'nomini', 'nominibus'],
@@ -716,7 +832,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'nomine', 'nominibus']
   ]},
   // 6. manus
-  { id: 'manus', label: 'manus', category: 'Zelfstandig Nw', subtitle: 'u-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'manus', level: 3, cat: 'noun', stem: 'man-', label: 'manus', category: 'Zelfstandig Nw', subtitle: 'u-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'manus', 'manus'],
     ['Genitivus', 'manus', 'manuum'],
     ['Dativus', 'manui', 'manibus'],
@@ -724,15 +840,21 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'manu', 'manibus']
   ]},
   // 7. res
-  { id: 'res', label: 'res', category: 'Zelfstandig Nw', subtitle: 'e-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'res', level: 3, cat: 'noun', stem: 'r-', label: 'res', category: 'Zelfstandig Nw', subtitle: 'e-stam (vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'res', 'res'],
     ['Genitivus', 'rei', 'rerum'],
     ['Dativus', 'rei', 'rebus'],
     ['Accusativus', 'rem', 'res'],
     ['Ablativus', 're', 'rebus']
   ]},
+  // Extra: bonus, -a, -um (1e/2e groep bijv. nw.)
+  { id: 'bonus_a_um', level: 1, cat: 'adj', stem: 'bon-', label: 'bonus, -a, -um', category: 'Bijvoeglijk Nw', subtitle: '1e/2e groep (mnl, vrl, onz)', genderTabs: true, tables: {
+    mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'bonus', 'boni'], ['Genitivus', 'boni', 'bonorum'], ['Dativus', 'bono', 'bonis'], ['Accusativus', 'bonum', 'bonos'], ['Ablativus', 'bono', 'bonis']] },
+    vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'bona', 'bonae'], ['Genitivus', 'bonae', 'bonarum'], ['Dativus', 'bonae', 'bonis'], ['Accusativus', 'bonam', 'bonas'], ['Ablativus', 'bona', 'bonis']] },
+    onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'bonum', 'bona'], ['Genitivus', 'boni', 'bonorum'], ['Dativus', 'bono', 'bonis'], ['Accusativus', 'bonum', 'bona'], ['Ablativus', 'bono', 'bonis']] }
+  }},
   // 8. fortis mnl/vrl
-  { id: 'fortis_m_f', label: 'fortis mnl/vrl', category: 'Bijvoeglijk Nw', subtitle: '3e groep (mannelijk & vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'fortis_m_f', level: 2, cat: 'adj', stem: 'fort-', label: 'fortis mnl/vrl', category: 'Bijvoeglijk Nw', subtitle: '3e groep (mannelijk & vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'fortis', 'fortes'],
     ['Genitivus', 'fortis', 'fortium'],
     ['Dativus', 'forti', 'fortibus'],
@@ -740,7 +862,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'forti', 'fortibus']
   ]},
   // 9. fortis onz
-  { id: 'fortis_n', label: 'fortis onz', category: 'Bijvoeglijk Nw', subtitle: '3e groep (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'fortis_n', level: 2, cat: 'adj', stem: 'fort-', label: 'fortis onz', category: 'Bijvoeglijk Nw', subtitle: '3e groep (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'forte', 'fortia'],
     ['Genitivus', 'fortis', 'fortium'],
     ['Dativus', 'forti', 'fortibus'],
@@ -748,7 +870,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'forti', 'fortibus']
   ]},
   // 10. comparativus mnl/vrl
-  { id: 'comp_m_f', label: 'comparativus mnl/vrl (altior)', category: 'Trappen van Vergelijking', subtitle: 'Vergrootrap (mannelijk & vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'comp_m_f', level: 3, cat: 'adj', stem: 'altior-', label: 'comparativus mnl/vrl (altior)', category: 'Trappen van Vergelijking', subtitle: 'Vergrootrap (mannelijk & vrouwelijk)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'altior', 'altiores'],
     ['Genitivus', 'altioris', 'altiorum'],
     ['Dativus', 'altiori', 'altioribus'],
@@ -756,7 +878,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'altiore', 'altioribus']
   ]},
   // 11. comparativus onz
-  { id: 'comp_n', label: 'comparativus onz (altior)', category: 'Trappen van Vergelijking', subtitle: 'Vergrootrap (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'comp_n', level: 3, cat: 'adj', stem: 'altior-', label: 'comparativus onz (altior)', category: 'Trappen van Vergelijking', subtitle: 'Vergrootrap (onzijdig)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'altius', 'altiora'],
     ['Genitivus', 'altioris', 'altiorum'],
     ['Dativus', 'altiori', 'altioribus'],
@@ -764,7 +886,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'altiore', 'altioribus']
   ]},
   // 12. superlativus mnl
-  { id: 'superl_m', label: 'superlativus mnl', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissimus)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'superl_m', level: 3, cat: 'adj', stem: 'altissim-', label: 'superlativus mnl', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissimus)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'altissimus', 'altissimi'],
     ['Genitivus', 'altissimi', 'altissimorum'],
     ['Dativus', 'altissimo', 'altissimis'],
@@ -772,7 +894,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'altissimo', 'altissimis']
   ]},
   // 13. superlativus vrl
-  { id: 'superl_f', label: 'superlativus vrl', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissima)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'superl_f', level: 3, cat: 'adj', stem: 'altissim-', label: 'superlativus vrl', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissima)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'altissima', 'altissimae'],
     ['Genitivus', 'altissimae', 'altissimarum'],
     ['Dativus', 'altissimae', 'altissimis'],
@@ -780,7 +902,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'altissima', 'altissimis']
   ]},
   // 14. superlativus onz
-  { id: 'superl_n', label: 'superlativus onz', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissimum)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
+  { id: 'superl_n', level: 3, cat: 'adj', stem: 'altissim-', label: 'superlativus onz', category: 'Trappen van Vergelijking', subtitle: 'Overtreffende trap (altissimum)', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
     ['Nominativus', 'altissimum', 'altissima'],
     ['Genitivus', 'altissimi', 'altissimorum'],
     ['Dativus', 'altissimo', 'altissimis'],
@@ -788,37 +910,37 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'altissimo', 'altissimis']
   ]},
   // 15. is, ea, id
-  { id: 'is_ea_id', label: 'is, ea, id', category: 'Voornaamwoord', subtitle: 'Aanwijzend / Persoonlijk (mnl, vrl, onz)', genderTabs: true, tables: {
+  { id: 'is_ea_id', level: 2, cat: 'pronoun', stem: 'e-/i-', label: 'is, ea, id', category: 'Voornaamwoord', subtitle: 'Aanwijzend / Persoonlijk (mnl, vrl, onz)', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'is', 'ii / ei'], ['Genitivus', 'eius', 'eorum'], ['Dativus', 'ei', 'iis / eis'], ['Accusativus', 'eum', 'eos'], ['Ablativus', 'eo', 'iis / eis']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'ea', 'eae'], ['Genitivus', 'eius', 'earum'], ['Dativus', 'ei', 'iis / eis'], ['Accusativus', 'eam', 'eas'], ['Ablativus', 'ea', 'iis / eis']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'id', 'ea'], ['Genitivus', 'eius', 'eorum'], ['Dativus', 'ei', 'iis / eis'], ['Accusativus', 'id', 'ea'], ['Ablativus', 'eo', 'iis / eis']] }
   }},
   // 16. hic, haec, hoc
-  { id: 'hic_haec_hoc', label: 'hic, haec, hoc', category: 'Voornaamwoord', subtitle: 'Aanwijzend (deze, dit)', genderTabs: true, tables: {
+  { id: 'hic_haec_hoc', level: 2, cat: 'pronoun', stem: 'h-', label: 'hic, haec, hoc', category: 'Voornaamwoord', subtitle: 'Aanwijzend (deze, dit)', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'hic', 'hi'], ['Genitivus', 'huius', 'horum'], ['Dativus', 'huic', 'his'], ['Accusativus', 'hunc', 'hos'], ['Ablativus', 'hoc', 'his']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'haec', 'hae'], ['Genitivus', 'huius', 'harum'], ['Dativus', 'huic', 'his'], ['Accusativus', 'hanc', 'has'], ['Ablativus', 'hac', 'his']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'hoc', 'haec'], ['Genitivus', 'huius', 'horum'], ['Dativus', 'huic', 'his'], ['Accusativus', 'hoc', 'haec'], ['Ablativus', 'hoc', 'his']] }
   }},
   // 17. ille, illa, illud
-  { id: 'ille_illa_illud', label: 'ille, illa, illud', category: 'Voornaamwoord', subtitle: 'Aanwijzend (die, dat)', genderTabs: true, tables: {
+  { id: 'ille_illa_illud', level: 2, cat: 'pronoun', stem: 'ill-', label: 'ille, illa, illud', category: 'Voornaamwoord', subtitle: 'Aanwijzend (die, dat)', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'ille', 'illi'], ['Genitivus', 'illius', 'illorum'], ['Dativus', 'illi', 'illis'], ['Accusativus', 'illum', 'illos'], ['Ablativus', 'illo', 'illis']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'illa', 'illae'], ['Genitivus', 'illius', 'illarum'], ['Dativus', 'illi', 'illis'], ['Accusativus', 'illam', 'illas'], ['Ablativus', 'illa', 'illis']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'illud', 'illa'], ['Genitivus', 'illius', 'illorum'], ['Dativus', 'illi', 'illis'], ['Accusativus', 'illud', 'illa'], ['Ablativus', 'illo', 'illis']] }
   }},
   // 18. ipse, ipsa, ipsum
-  { id: 'ipse_ipsa_ipsum', label: 'ipse, ipsa, ipsum', category: 'Voornaamwoord', subtitle: 'Zelf / Zelfs', genderTabs: true, tables: {
+  { id: 'ipse_ipsa_ipsum', level: 3, cat: 'pronoun', stem: 'ips-', label: 'ipse, ipsa, ipsum', category: 'Voornaamwoord', subtitle: 'Zelf / Zelfs', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'ipse', 'ipsi'], ['Genitivus', 'ipsius', 'ipsorum'], ['Dativus', 'ipsi', 'ipsis'], ['Accusativus', 'ipsum', 'ipsos'], ['Ablativus', 'ipso', 'ipsis']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'ipsa', 'ipsae'], ['Genitivus', 'ipsius', 'ipsarum'], ['Dativus', 'ipsi', 'ipsis'], ['Accusativus', 'ipsam', 'ipsas'], ['Ablativus', 'ipsa', 'ipsis']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'ipsum', 'ipsa'], ['Genitivus', 'ipsius', 'ipsorum'], ['Dativus', 'ipsi', 'ipsis'], ['Accusativus', 'ipsum', 'ipsa'], ['Ablativus', 'ipso', 'ipsis']] }
   }},
   // 19. idem, eadem, idem
-  { id: 'idem_eadem_idem', label: 'idem, eadem, idem', category: 'Voornaamwoord', subtitle: 'Aanwijzend (dezelfde, hetzelfde)', genderTabs: true, tables: {
+  { id: 'idem_eadem_idem', level: 3, cat: 'pronoun', stem: 'e-/i- + -dem', label: 'idem, eadem, idem', category: 'Voornaamwoord', subtitle: 'Aanwijzend (dezelfde, hetzelfde)', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'idem', 'iidem / eidem'], ['Genitivus', 'eiusdem', 'eorundem'], ['Dativus', 'eidem', 'iisdem / eisdem'], ['Accusativus', 'eundem', 'eosdem'], ['Ablativus', 'eodem', 'iisdem / eisdem']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'eadem', 'eaedem'], ['Genitivus', 'eiusdem', 'earundem'], ['Dativus', 'eidem', 'iisdem / eisdem'], ['Accusativus', 'eandem', 'easdem'], ['Ablativus', 'eadem', 'iisdem / eisdem']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'idem', 'eadem'], ['Genitivus', 'eiusdem', 'eorundem'], ['Dativus', 'eidem', 'iisdem / eisdem'], ['Accusativus', 'idem', 'eadem'], ['Ablativus', 'eodem', 'iisdem / eisdem']] }
   }},
   // 20. ego
-  { id: 'ego', label: 'ego', category: 'Voornaamwoord', subtitle: 'Persoonlijk (ik)', headers: ['Naamval', 'Vorm'], rows: [
+  { id: 'ego', level: 1, cat: 'pronoun', stem: 'ego / me-', label: 'ego', category: 'Voornaamwoord', subtitle: 'Persoonlijk (ik)', headers: ['Naamval', 'Vorm'], rows: [
     ['Nominativus', 'ego (ik)'],
     ['Genitivus', 'mei (van mij)'],
     ['Dativus', 'mihi (aan/voor mij)'],
@@ -826,7 +948,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'me (door/van mij)']
   ]},
   // 21. tu
-  { id: 'tu', label: 'tu', category: 'Voornaamwoord', subtitle: 'Persoonlijk (jij)', headers: ['Naamval', 'Vorm'], rows: [
+  { id: 'tu', level: 1, cat: 'pronoun', stem: 'tu / te-', label: 'tu', category: 'Voornaamwoord', subtitle: 'Persoonlijk (jij)', headers: ['Naamval', 'Vorm'], rows: [
     ['Nominativus', 'tu (jij)'],
     ['Genitivus', 'tui (van jou)'],
     ['Dativus', 'tibi (aan/voor jou)'],
@@ -834,7 +956,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'te (door/van jou)']
   ]},
   // 22. sui
-  { id: 'sui', label: 'sui', category: 'Voornaamwoord', subtitle: 'Wederkerend (zichzelf - enk. & mv. gelijk)', headers: ['Naamval', 'Vorm'], rows: [
+  { id: 'sui', level: 2, cat: 'pronoun', stem: 's-', label: 'sui', category: 'Voornaamwoord', subtitle: 'Wederkerend (zichzelf - enk. & mv. gelijk)', headers: ['Naamval', 'Vorm'], rows: [
     ['Nominativus', '— (geen nom.)'],
     ['Genitivus', 'sui (van zich)'],
     ['Dativus', 'sibi (aan/voor zich)'],
@@ -842,7 +964,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'se (door/van zich)']
   ]},
   // 23. nos
-  { id: 'nos', label: 'nos', category: 'Voornaamwoord', subtitle: 'Persoonlijk (wij)', headers: ['Naamval', 'Vorm'], rows: [
+  { id: 'nos', level: 1, cat: 'pronoun', stem: 'nos / nob-', label: 'nos', category: 'Voornaamwoord', subtitle: 'Persoonlijk (wij)', headers: ['Naamval', 'Vorm'], rows: [
     ['Nominativus', 'nos (wij)'],
     ['Genitivus', 'nostri / nostrum (van ons)'],
     ['Dativus', 'nobis (aan/voor ons)'],
@@ -850,7 +972,7 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'nobis (door/van ons)']
   ]},
   // 24. vos
-  { id: 'vos', label: 'vos', category: 'Voornaamwoord', subtitle: 'Persoonlijk (jullie)', headers: ['Naamval', 'Vorm'], rows: [
+  { id: 'vos', level: 1, cat: 'pronoun', stem: 'vos / vob-', label: 'vos', category: 'Voornaamwoord', subtitle: 'Persoonlijk (jullie)', headers: ['Naamval', 'Vorm'], rows: [
     ['Nominativus', 'vos (jullie)'],
     ['Genitivus', 'vestri / vestrum (van jullie)'],
     ['Dativus', 'vobis (aan/voor jullie)'],
@@ -858,13 +980,13 @@ const GRAMMAR_ACCORDION_DATA = [
     ['Ablativus', 'vobis (door/van jullie)']
   ]},
   // 25. qui, quae, quod
-  { id: 'qui_quae_quod', label: 'qui, quae, quod', category: 'Voornaamwoord', subtitle: 'Betrekkelijk (die, dat, wie, wat)', genderTabs: true, tables: {
+  { id: 'qui_quae_quod', level: 2, cat: 'pronoun', stem: 'qu-', label: 'qui, quae, quod', category: 'Voornaamwoord', subtitle: 'Betrekkelijk (die, dat, wie, wat)', genderTabs: true, tables: {
     mnl: { label: 'Mannelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'qui', 'qui'], ['Genitivus', 'cuius', 'quorum'], ['Dativus', 'cui', 'quibus'], ['Accusativus', 'quem', 'quos'], ['Ablativus', 'quo', 'quibus']] },
     vrl: { label: 'Vrouwelijk', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'quae', 'quae'], ['Genitivus', 'cuius', 'quarum'], ['Dativus', 'cui', 'quibus'], ['Accusativus', 'quam', 'quas'], ['Ablativus', 'qua', 'quibus']] },
     onz: { label: 'Onzijdig', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [['Nominativus', 'quod', 'quae'], ['Genitivus', 'cuius', 'quorum'], ['Dativus', 'cui', 'quibus'], ['Accusativus', 'quod', 'quae'], ['Ablativus', 'quo', 'quibus']] }
   }},
-  // 26. Quis, Quid (Updated strictly as requested: mnl/vrl & onz)
-  { id: 'quis_quid', label: 'Quis, Quid', category: 'Voornaamwoord', subtitle: 'Vragend voornaamwoord (wie, wat)', genderTabs: true, tables: {
+  // 26. Quis, Quid
+  { id: 'quis_quid', level: 2, cat: 'pronoun', stem: 'qu-', label: 'Quis, Quid', category: 'Voornaamwoord', subtitle: 'Vragend voornaamwoord (wie, wat)', genderTabs: true, tables: {
     mnl_vrl: { label: 'Mnl. / Vrl.', headers: ['Naamval', 'Enkelvoud', 'Meervoud'], rows: [
       ['Nominativus', 'quis', 'qui'],
       ['Genitivus', 'cuius', 'quorum'],
@@ -881,48 +1003,100 @@ const GRAMMAR_ACCORDION_DATA = [
     ]}
   }},
   // 27. praesens
-  { id: 'praesens', label: 'praesens', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Tegenwoordige Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'praesens', level: 1, cat: 'verb', stem: 'saluta-', label: 'praesens', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Tegenwoordige Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk. (ik)', 'saluto'], ['2e enk. (jij)', 'salutas'], ['3e enk. (hij/zij)', 'salutat'], ['1e mv. (wij)', 'salutamus'], ['2e mv. (jullie)', 'salutatis'], ['3e mv. (zij)', 'salutant']],
       pass: [['1e enk. (ik)', 'salutor'], ['2e enk. (jij)', 'salutaris'], ['3e enk. (hij/zij)', 'salutatur'], ['1e mv. (wij)', 'salutamur'], ['2e mv. (jullie)', 'salutamini'], ['3e mv. (zij)', 'salutantur']]
     }
   }},
   // 28. imperfectum
-  { id: 'imperfectum', label: 'imperfectum', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Verleden Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'imperfectum', level: 1, cat: 'verb', stem: 'saluta-', label: 'imperfectum', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Verleden Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk.', 'salutabam'], ['2e enk.', 'salutabas'], ['3e enk.', 'salutabat'], ['1e mv.', 'salutabamus'], ['2e mv.', 'salutabatis'], ['3e mv.', 'salutabant']],
       pass: [['1e enk.', 'salutabar'], ['2e enk.', 'salutabaris'], ['3e enk.', 'salutabatur'], ['1e mv.', 'salutabamur'], ['2e mv.', 'salutabamini'], ['3e mv.', 'salutabantur']]
     }
   }},
   // 29. perfectum
-  { id: 'perfectum', label: 'perfectum', category: 'Werkwoordstijd', subtitle: 'Voltooid Tegenwoordige Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'perfectum', level: 2, cat: 'verb', stem: 'salutav-', label: 'perfectum', category: 'Werkwoordstijd', subtitle: 'Voltooid Tegenwoordige Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk.', 'salutavi'], ['2e enk.', 'salutavisti'], ['3e enk.', 'salutavit'], ['1e mv.', 'salutavimus'], ['2e mv.', 'salutavistis'], ['3e mv.', 'salutaverunt']],
       pass: [['1e enk.', 'salutatus sum'], ['2e enk.', 'salutatus es'], ['3e enk.', 'salutatus est'], ['1e mv.', 'salutati sumus'], ['2e mv.', 'salutati estis'], ['3e mv.', 'salutati sunt']]
     }
   }},
   // 30. plusquamperf.
-  { id: 'plusquamperf', label: 'plusquamperf.', category: 'Werkwoordstijd', subtitle: 'Voltooid Verleden Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'plusquamperf', level: 2, cat: 'verb', stem: 'salutav-', label: 'plusquamperf.', category: 'Werkwoordstijd', subtitle: 'Voltooid Verleden Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk.', 'salutaveram'], ['2e enk.', 'salutaveras'], ['3e enk.', 'salutaverat'], ['1e mv.', 'salutaveramus'], ['2e mv.', 'salutaveratis'], ['3e mv.', 'salutaverant']],
       pass: [['1e enk.', 'salutatus eram'], ['2e enk.', 'salutatus eras'], ['3e enk.', 'salutatus erat'], ['1e mv.', 'salutati eramus'], ['2e mv.', 'salutati eratis'], ['3e mv.', 'salutati erant']]
     }
   }},
   // 31. futurum
-  { id: 'futurum', label: 'futurum', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Toekomende Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'futurum', level: 2, cat: 'verb', stem: 'saluta-', label: 'futurum', category: 'Werkwoordstijd', subtitle: 'Onvoltooid Toekomende Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk.', 'salutabo'], ['2e enk.', 'salutabis'], ['3e enk.', 'salutabit'], ['1e mv.', 'salutabimus'], ['2e mv.', 'salutabitis'], ['3e mv.', 'salutabunt']],
       pass: [['1e enk.', 'salutabor'], ['2e enk.', 'salutaberis'], ['3e enk.', 'salutabitur'], ['1e mv.', 'salutabimur'], ['2e mv.', 'salutabimini'], ['3e mv.', 'salutabuntur']]
     }
   }},
   // 32. futurum exactum
-  { id: 'futurum_exactum', label: 'futurum exactum', category: 'Werkwoordstijd', subtitle: 'Voltooid Toekomende Tijd (salutare)', isVerbTense: true, verbData: {
+  { id: 'futurum_exactum', level: 3, cat: 'verb', stem: 'salutav-', label: 'futurum exactum', category: 'Werkwoordstijd', subtitle: 'Voltooid Toekomende Tijd (salutare)', isVerbTense: true, verbData: {
     ind: {
       act: [['1e enk.', 'salutavero'], ['2e enk.', 'salutaveris'], ['3e enk.', 'salutaverit'], ['1e mv.', 'salutaverimus'], ['2e mv.', 'salutaveritis'], ['3e mv.', 'salutaverint']],
       pass: [['1e enk.', 'salutatus ero'], ['2e enk.', 'salutatus eris'], ['3e enk.', 'salutatus erit'], ['1e mv.', 'salutati erimus'], ['2e mv.', 'salutati eritis'], ['3e mv.', 'salutati erunt']]
     }
+  }},
+  // Extra werkwoorden: monere (e-stam), regere (medeklinkerstam), audire (i-stam), esse (zijn)
+  { id: 'monere_praes', level: 1, cat: 'verb', stem: 'mone-', label: 'monere (e-stam praesens)', category: 'Werkwoordstijd', subtitle: '2e vervoeging: waarschuwen (praesens)', isVerbTense: true, verbData: {
+    ind: {
+      act: [['1e enk. (ik)', 'moneo'], ['2e enk. (jij)', 'mones'], ['3e enk. (hij/zij)', 'monet'], ['1e mv. (wij)', 'monemus'], ['2e mv. (jullie)', 'monetis'], ['3e mv. (zij)', 'monent']],
+      pass: [['1e enk. (ik)', 'moneor'], ['2e enk. (jij)', 'moneris'], ['3e enk. (hij/zij)', 'monetur'], ['1e mv. (wij)', 'monemur'], ['2e mv. (jullie)', 'monemini'], ['3e mv. (zij)', 'monentur']]
+    }
+  }},
+  { id: 'regere_praes', level: 2, cat: 'verb', stem: 'reg-', label: 'regere (mk-stam praesens)', category: 'Werkwoordstijd', subtitle: '3e vervoeging: besturen (praesens)', isVerbTense: true, verbData: {
+    ind: {
+      act: [['1e enk. (ik)', 'rego'], ['2e enk. (jij)', 'regis'], ['3e enk. (hij/zij)', 'regit'], ['1e mv. (wij)', 'regimus'], ['2e mv. (jullie)', 'regitis'], ['3e mv. (zij)', 'regunt']],
+      pass: [['1e enk. (ik)', 'regor'], ['2e enk. (jij)', 'regeris'], ['3e enk. (hij/zij)', 'regitur'], ['1e mv. (wij)', 'regimur'], ['2e mv. (jullie)', 'regimini'], ['3e mv. (zij)', 'reguntur']]
+    }
+  }},
+  { id: 'audire_praes', level: 2, cat: 'verb', stem: 'audi-', label: 'audire (i-stam praesens)', category: 'Werkwoordstijd', subtitle: '4e vervoeging: horen (praesens)', isVerbTense: true, verbData: {
+    ind: {
+      act: [['1e enk. (ik)', 'audio'], ['2e enk. (jij)', 'audis'], ['3e enk. (hij/zij)', 'audit'], ['1e mv. (wij)', 'audimus'], ['2e mv. (jullie)', 'auditis'], ['3e mv. (zij)', 'audiunt']],
+      pass: [['1e enk. (ik)', 'audior'], ['2e enk. (jij)', 'audiris'], ['3e enk. (hij/zij)', 'auditur'], ['1e mv. (wij)', 'audimur'], ['2e mv. (jullie)', 'audimini'], ['3e mv. (zij)', 'audiuntur']]
+    }
+  }},
+  { id: 'esse_tijden', level: 1, cat: 'verb', stem: 'es- / fu-', label: 'esse (zijn)', category: 'Werkwoordstijd', subtitle: 'Onregelmatig werkwoord (praesens & imperfectum)', genderTabs: true, tables: {
+    praes: { label: 'Praesens (ben)', headers: ['Persoon', 'Vorm'], rows: [['1e enk. (ik)', 'sum'], ['2e enk. (jij)', 'es'], ['3e enk. (hij/zij)', 'est'], ['1e mv. (wij)', 'sumus'], ['2e mv. (jullie)', 'estis'], ['3e mv. (zij)', 'sunt']] },
+    imperf: { label: 'Imperfectum (was)', headers: ['Persoon', 'Vorm'], rows: [['1e enk. (ik)', 'eram'], ['2e enk. (jij)', 'eras'], ['3e enk. (hij/zij)', 'erat'], ['1e mv. (wij)', 'eramus'], ['2e mv. (jullie)', 'eratis'], ['3e mv. (zij)', 'erant']] },
+    perf: { label: 'Perfectum (ben geweest)', headers: ['Persoon', 'Vorm'], rows: [['1e enk. (ik)', 'fui'], ['2e enk. (jij)', 'fuisti'], ['3e enk. (hij/zij)', 'fuit'], ['1e mv. (wij)', 'fuimus'], ['2e mv. (jullie)', 'fuistis'], ['3e mv. (zij)', 'fuerunt']] }
   }}
 ];
+
+/* DATUM & STREAK HELPERS */
+function getTodayString() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getYesterdayString() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function validateStreak() {
+  const today = getTodayString();
+  const yesterday = getYesterdayString();
+  if (!appState.lastDailyDate) {
+    appState.streak = 0;
+  } else if (appState.lastDailyDate !== today && appState.lastDailyDate !== yesterday) {
+    appState.streak = 0;
+  }
+}
 
 function loadProgress() {
   try {
@@ -930,14 +1104,16 @@ function loadProgress() {
     if (saved) {
       const parsed = JSON.parse(saved);
       appState.xp = parsed.xp || 0;
-      appState.streak = parsed.streak || 1;
+      appState.streak = parsed.streak || 0;
       appState.level = parsed.level || 2;
       appState.activeTheme = parsed.activeTheme || 'default';
       appState.lastDailyDate = parsed.lastDailyDate || '';
       appState.lastRankIdx = (typeof parsed.lastRankIdx === 'number') ? parsed.lastRankIdx : undefined;
+      appState.mastery = parsed.mastery && typeof parsed.mastery === 'object' ? parsed.mastery : {};
     }
   } catch(e){}
-  
+
+  validateStreak();
   selectAllForLevel();
   updateRankAndThemeUI();
 }
@@ -950,21 +1126,16 @@ function saveProgress() {
       level: appState.level,
       activeTheme: appState.activeTheme,
       lastDailyDate: appState.lastDailyDate,
-      lastRankIdx: appState.lastRankIdx
+      lastRankIdx: appState.lastRankIdx,
+      mastery: appState.mastery
     }));
   } catch(e){}
 }
 
 function selectAllForLevel() {
-  const selected = [];
-  for (let c in DATABASE) {
-    for (let k in DATABASE[c]) {
-      if (DATABASE[c][k].level <= appState.level) {
-        selected.push(k);
-      }
-    }
-  }
-  appState.selectedTopics = selected;
+  appState.selectedTopics = GRAMMAR_ACCORDION_DATA
+    .filter(item => item.level <= appState.level)
+    .map(item => item.id);
 }
 
 const RANKS = [
@@ -1093,6 +1264,11 @@ function updateRankAndThemeUI() {
   const dailyLevelLabel = document.getElementById('dailyLevelLabel');
   if (dailyLevelLabel) dailyLevelLabel.innerText = `Klas ${appState.level}`;
 
+  const endingsDesc = document.getElementById('endingsModeDesc');
+  if (endingsDesc) {
+    endingsDesc.innerHTML = `Je oefent nu alle naamvalsuitgangen en werkwoordsuitgangen/kenletters die horen bij <strong>Klas ${appState.level}</strong>. Elke vraag heeft 3 trapsgewijze hints om je op weg te helpen!`;
+  }
+
   const xp = appState.xp;
   let rank = 'Tiro';
   let icon = 'fa-shield';
@@ -1124,7 +1300,7 @@ function updateRankAndThemeUI() {
   document.getElementById('rankTitle').innerText = rank;
   document.getElementById('rankIcon').className = `fa-solid ${icon} text-amber-400`;
   document.getElementById('xpCounter').innerText = `${xp} XP`;
-  document.getElementById('streakCounter').innerText = `${appState.streak} Dag${appState.streak > 1 ? 'en' : ''}`;
+  document.getElementById('streakCounter').innerText = `${appState.streak} Dag${appState.streak === 1 ? '' : 'en'}`;
 
   let pct = 100;
   if (nextXp > currentBase) {
@@ -1218,8 +1394,10 @@ function filterCategory(cat) {
     selectAllForLevel();
   } else if (cat === 'none') {
     appState.selectedTopics = [];
-  } else if (DATABASE[cat]) {
-    const keys = Object.keys(DATABASE[cat]).filter(k => DATABASE[cat][k].level <= appState.level);
+  } else {
+    const keys = GRAMMAR_ACCORDION_DATA
+      .filter(item => item.cat === cat && item.level <= appState.level)
+      .map(item => item.id);
     const allSelected = keys.length > 0 && keys.every(k => appState.selectedTopics.includes(k));
     
     if (allSelected) {
@@ -1238,35 +1416,59 @@ function renderTopicsGrid() {
   if (!grid) return;
   grid.innerHTML = '';
 
-  for (let catKey in DATABASE) {
-    for (let itemKey in DATABASE[catKey]) {
-      const item = DATABASE[catKey][itemKey];
-      if (item.level > appState.level) continue;
+  const visibleItems = GRAMMAR_ACCORDION_DATA.filter(item => item.level <= appState.level);
 
-      const isSelected = appState.selectedTopics.includes(itemKey);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.onclick = () => toggleTopicSelection(itemKey);
-      btn.className = `p-3 rounded-xl border-2 text-left transition flex items-center justify-between ${
-        isSelected ? 'btn-selected' : 'border-stone-200 bg-white text-stone-600 hover:border-roman-gold hover:bg-stone-50'
-      }`;
-      btn.innerHTML = `
-        <div>
-          <span class="font-bold text-xs sm:text-sm block text-stone-900">${item.title}</span>
-          <span class="text-[10px] text-stone-500 uppercase tracking-wider">${catKey} • Klas ${item.level}</span>
-        </div>
-        <div class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold ${
-          isSelected ? 'bg-roman-gold text-white shadow-sm' : 'bg-stone-100 text-transparent border border-stone-300'
-        }">
-          <i class="fa-solid fa-check"></i>
+  visibleItems.forEach(item => {
+    const isSelected = appState.selectedTopics.includes(item.id);
+    const m = appState.mastery[item.id];
+    const hasProgress = m && m.total > 0;
+    const masteryPct = hasProgress ? Math.round((m.correct / m.total) * 100) : 0;
+
+    let masteryBadgeHTML = `<span class="text-[10px] text-stone-400">Nog niet geoefend</span>`;
+    if (hasProgress) {
+      const barColor = masteryPct >= 80 ? 'bg-emerald-500' : masteryPct >= 50 ? 'bg-amber-500' : 'bg-roman-red';
+      const starIcon = masteryPct >= 80 && m.total >= 3 ? '<i class="fa-solid fa-star text-amber-500 mr-1"></i>' : '';
+      masteryBadgeHTML = `
+        <div class="flex items-center space-x-2 mt-1.5">
+          <div class="flex-grow bg-stone-200 h-1.5 rounded-full overflow-hidden">
+            <div class="${barColor} h-full rounded-full" style="width: ${masteryPct}%"></div>
+          </div>
+          <span class="text-[10px] font-bold text-stone-600 whitespace-nowrap">${starIcon}${masteryPct}%</span>
         </div>
       `;
-      grid.appendChild(btn);
     }
-  }
 
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.onclick = () => toggleTopicSelection(item.id);
+    btn.className = `p-3 rounded-xl border-2 text-left transition flex items-start justify-between gap-2 ${
+      isSelected ? 'btn-selected' : 'border-stone-200 bg-white text-stone-600 hover:border-roman-gold hover:bg-stone-50'
+    }`;
+    btn.innerHTML = `
+      <div class="flex-grow min-w-0">
+        <span class="font-bold text-xs sm:text-sm block text-stone-900 truncate">${item.label}</span>
+        <span class="text-[10px] text-stone-500 block truncate">${item.subtitle} • Klas ${item.level}</span>
+        ${masteryBadgeHTML}
+      </div>
+      <div class="w-5 h-5 mt-0.5 flex-shrink-0 rounded-md flex items-center justify-center text-xs font-bold ${
+        isSelected ? 'bg-roman-gold text-white shadow-sm' : 'bg-stone-100 text-transparent border border-stone-300'
+      }">
+        <i class="fa-solid fa-check"></i>
+      </div>
+    `;
+    grid.appendChild(btn);
+  });
+
+  updateSelectionCountText();
+}
+
+function updateSelectionCountText() {
   const countEl = document.getElementById('selectionCountText');
-  if (countEl) {
+  if (!countEl) return;
+  if (appState.practiceType === 'endings') {
+    const availEndings = ENDINGS_DB.filter(e => e.level <= appState.level).length;
+    countEl.innerText = `Modus: Losse Uitgangen (${availEndings} vormen op niveau Klas ${appState.level})`;
+  } else {
     countEl.innerText = `Geselecteerd: ${appState.selectedTopics.length} grammatica-rijtjes (Niveau Klas ${appState.level})`;
   }
 }
@@ -1282,13 +1484,21 @@ function setPracticeMode(mode) {
   appState.practiceType = mode;
   const btnWords = document.getElementById('modeTypeWord');
   const btnEndings = document.getElementById('modeTypeEnding');
+  const topicsCard = document.getElementById('topicsSelectionCard');
+  const endingsCard = document.getElementById('endingsModeInfoCard');
+
   if (mode === 'words') {
     btnWords.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition btn-selected";
     btnEndings.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-stone-300 hover:text-white transition";
+    if (topicsCard) topicsCard.classList.remove('hidden');
+    if (endingsCard) endingsCard.classList.add('hidden');
   } else {
     btnEndings.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition btn-selected";
     btnWords.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-stone-300 hover:text-white transition";
+    if (topicsCard) topicsCard.classList.add('hidden');
+    if (endingsCard) endingsCard.classList.remove('hidden');
   }
+  updateSelectionCountText();
 }
 
 function switchTab(tab) {
@@ -1304,6 +1514,7 @@ function switchTab(tab) {
   if (tab === 'practice') {
     document.getElementById('tabPractice').classList.remove('hidden');
     document.getElementById('tabBtnPractice').classList.add('active-tab');
+    renderTopicsGrid();
   } else if (tab === 'library') {
     document.getElementById('tabLibrary').classList.remove('hidden');
     document.getElementById('tabBtnLibrary').classList.add('active-tab');
@@ -1582,9 +1793,112 @@ function resetPractice(id) {
   if (actions) actions.classList.add('hidden');
 }
 
+/* HELPER: EXTRAHEER ALLE VRAAG-ITEMS UIT EEN GRAMMATICA-RIJTJE */
+function extractFormsFromGrammarItem(item) {
+  const entries = [];
+  const cleanVal = (raw) => {
+    // Verwijder Nederlandse vertaling tussen haakjes zoals "ego (ik)" -> "ego"
+    return raw.replace(/\s*\([^)]*\)\s*/g, '').trim();
+  };
+
+  if (item.isVerbTense && item.verbData && item.verbData.ind) {
+    ['act', 'pass'].forEach(voice => {
+      const voiceLabel = voice === 'act' ? 'actief' : 'passief';
+      item.verbData.ind[voice].forEach(([person, form]) => {
+        entries.push({
+          demand: `${person} (${voiceLabel})`,
+          answer: cleanVal(form)
+        });
+      });
+    });
+  } else if (item.genderTabs && item.tables) {
+    Object.keys(item.tables).forEach(gKey => {
+      const tbl = item.tables[gKey];
+      const gLabel = tbl.label.toLowerCase();
+      tbl.rows.forEach(row => {
+        const caseName = row[0].toLowerCase();
+        for (let c = 1; c < row.length; c++) {
+          const val = cleanVal(row[c]);
+          if (!val || val.startsWith('—')) continue;
+          const numHeader = tbl.headers[c] ? tbl.headers[c].toLowerCase() : '';
+          const numLabel = numHeader.includes('enkel') ? 'enk.' : numHeader.includes('meer') ? 'mv.' : '';
+          entries.push({
+            demand: `${caseName} ${gLabel} ${numLabel}`.trim(),
+            answer: val
+          });
+        }
+      });
+    });
+  } else if (item.rows) {
+    item.rows.forEach(row => {
+      const caseName = row[0].toLowerCase();
+      for (let c = 1; c < row.length; c++) {
+        const val = cleanVal(row[c]);
+        if (!val || val.startsWith('—')) continue;
+        const numHeader = item.headers && item.headers[c] ? item.headers[c].toLowerCase() : '';
+        const numLabel = numHeader.includes('enkel') ? 'enk.' : numHeader.includes('meer') ? 'mv.' : '';
+        entries.push({
+          demand: `${caseName} ${numLabel}`.trim(),
+          answer: val
+        });
+      }
+    });
+  }
+  return entries;
+}
+
+function buildHintsForWordQuestion(item, entry) {
+  const firstPart = entry.answer.split('/')[0].trim();
+  const firstChars = firstPart.length > 3 ? firstPart.slice(0, 2) : firstPart.slice(0, 1);
+  return [
+    `Groep: ${item.category} — ${item.subtitle}. De stam is: ${item.stem || item.label}.`,
+    `Je zoekt de vorm voor: ${entry.demand}. Kijk goed naar de kenletters van deze naamval of tijd.`,
+    `De gevraagde vorm begint met "${firstChars}..." en heeft ${firstPart.length} letters.`
+  ];
+}
+
+function buildSmartDistractors(question) {
+  const correct = question.correctAnswer;
+  const pool = [...(question.distractorPool || [])];
+  const uniqueDistractors = [];
+
+  // 1. Eerst vormen uit hetzelfde rijtje (grammaticaal meest leerzaam!)
+  const shuffledSame = pool.filter(v => v.toLowerCase() !== correct.toLowerCase()).sort(() => Math.random() - 0.5);
+  for (const cand of shuffledSame) {
+    if (!uniqueDistractors.some(u => u.toLowerCase() === cand.toLowerCase())) {
+      uniqueDistractors.push(cand);
+    }
+    if (uniqueDistractors.length === 3) break;
+  }
+
+  // 2. Fallback als een rijtje minder dan 4 unieke vormen heeft: vormen uit verwante items in dezelfde categorie
+  if (uniqueDistractors.length < 3) {
+    if (question.isEnding) {
+      const extraEndings = ENDINGS_DB.map(e => e.answer).sort(() => Math.random() - 0.5);
+      for (const cand of extraEndings) {
+        if (cand.toLowerCase() !== correct.toLowerCase() && !uniqueDistractors.some(u => u.toLowerCase() === cand.toLowerCase())) {
+          uniqueDistractors.push(cand);
+        }
+        if (uniqueDistractors.length === 3) break;
+      }
+    } else {
+      const relatedItems = GRAMMAR_ACCORDION_DATA.filter(it => it.cat === question.cat);
+      const relatedForms = relatedItems.flatMap(it => extractFormsFromGrammarItem(it).map(e => e.answer)).sort(() => Math.random() - 0.5);
+      for (const cand of relatedForms) {
+        if (cand.toLowerCase() !== correct.toLowerCase() && !uniqueDistractors.some(u => u.toLowerCase() === cand.toLowerCase())) {
+          uniqueDistractors.push(cand);
+        }
+        if (uniqueDistractors.length === 3) break;
+      }
+    }
+  }
+
+  return [correct, ...uniqueDistractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+}
+
 /* QUIZ ENGINE */
 function startQuiz() {
-  if (appState.selectedTopics.length === 0 && appState.practiceType === 'words') {
+  if (appState.practiceType === 'words' && appState.selectedTopics.length === 0) {
     const box = document.getElementById('noticeBox');
     if (box) {
       box.innerText = "Selecteer ten minste één grammatica-onderwerp om te oefenen!";
@@ -1595,11 +1909,22 @@ function startQuiz() {
   }
 
   currentQuiz.questions = generateQuizQuestions(10, false);
+  currentQuiz.initialCount = currentQuiz.questions.length;
   currentQuiz.currentIndex = 0;
-  currentQuiz.score = 0;
+  currentQuiz.firstTryScore = 0;
+  currentQuiz.earnedXp = 0;
+  currentQuiz.mistakes = [];
   currentQuiz.isDaily = false;
   
   openQuizModal();
+}
+
+function restartCurrentQuiz() {
+  if (currentQuiz.isDaily) {
+    closeQuiz();
+    return;
+  }
+  startQuiz();
 }
 
 function generateQuizQuestions(count, isDaily = false) {
@@ -1607,61 +1932,66 @@ function generateQuizQuestions(count, isDaily = false) {
   const mode = document.getElementById('quizInputType').value;
   currentQuiz.mode = mode;
 
-  if (appState.practiceType === 'endings') {
+  const useEndings = !isDaily && appState.practiceType === 'endings';
+
+  if (useEndings) {
     const filteredEndings = ENDINGS_DB.filter(e => e.level <= appState.level);
+    const poolEndings = filteredEndings.map(e => e.answer);
+    // Zorg voor variatie zonder directe dubbele vragen
+    const shuffled = [...filteredEndings].sort(() => Math.random() - 0.5);
     for (let i = 0; i < count; i++) {
-      const item = filteredEndings[Math.floor(Math.random() * filteredEndings.length)];
+      const item = shuffled[i % shuffled.length];
       questions.push({
+        topicId: null,
+        cat: 'ending',
+        isEnding: true,
+        isRetry: false,
         topicBadge: item.category,
         stem: item.prompt,
-        demand: 'Geef de juiste uitgang',
+        demand: 'Geef de juiste uitgang / kenletter',
         correctAnswer: item.answer,
         explanation: item.expl,
-        hints: item.hints || ['Denk goed aan de kenletters.']
+        hints: item.hints || ['Denk goed aan de kenletters.'],
+        distractorPool: poolEndings
       });
     }
   } else {
-    const availableKeys = appState.selectedTopics;
-    for (let i = 0; i < count; i++) {
-      const key = availableKeys[Math.floor(Math.random() * availableKeys.length)];
-      let topic = null;
-      let categoryName = '';
-      
-      for (let cat in DATABASE) {
-        if (DATABASE[cat][key]) {
-          topic = DATABASE[cat][key];
-          categoryName = cat;
-          break;
-        }
-      }
+    // Bij Daily Challenge: val terug op alle rijtjes van het huidige niveau als er niets geselecteerd is
+    let availableKeys = [...appState.selectedTopics];
+    if (availableKeys.length === 0) {
+      availableKeys = GRAMMAR_ACCORDION_DATA
+        .filter(it => it.level <= appState.level)
+        .map(it => it.id);
+    }
 
-      if (!topic) continue;
+    // Verzamel alle mogelijke vragen uit de geselecteerde rijtjes
+    const allPossible = [];
+    availableKeys.forEach(key => {
+      const item = GRAMMAR_ACCORDION_DATA.find(it => it.id === key);
+      if (!item) return;
+      const entries = extractFormsFromGrammarItem(item);
+      const distractorPool = [...new Set(entries.map(e => e.answer))];
 
-      if (topic.type === 'noun' || topic.type === 'adj' || topic.type === 'pronoun') {
-        const formKeys = Object.keys(topic.forms);
-        const randomFormKey = formKeys[Math.floor(Math.random() * formKeys.length)];
-        const correctVal = topic.forms[randomFormKey];
-        questions.push({
-          topicBadge: topic.title.split(' ')[0],
-          stem: topic.title,
-          demand: randomFormKey,
-          correctAnswer: correctVal,
-          explanation: `${topic.title} - ${randomFormKey}: ${correctVal}`,
-          hints: [`Stam: ${topic.stem || 'zoek in de tabel'}`]
+      entries.forEach(entry => {
+        allPossible.push({
+          topicId: item.id,
+          cat: item.cat,
+          isEnding: false,
+          isRetry: false,
+          topicBadge: item.label,
+          stem: `${item.label} (${item.subtitle})`,
+          demand: entry.demand,
+          correctAnswer: entry.answer,
+          explanation: `${item.label} — ${entry.demand}: ${entry.answer}`,
+          hints: buildHintsForWordQuestion(item, entry),
+          distractorPool
         });
-      } else if (topic.type === 'verb') {
-        const formKeys = Object.keys(topic.forms);
-        const randomFormKey = formKeys[Math.floor(Math.random() * formKeys.length)];
-        const fObj = topic.forms[randomFormKey];
-        questions.push({
-          topicBadge: topic.title.split(' ')[0],
-          stem: topic.title,
-          demand: fObj.name,
-          correctAnswer: fObj.val,
-          explanation: fObj.expl,
-          hints: [`Stam: ${topic.stem}`]
-        });
-      }
+      });
+    });
+
+    const shuffled = allPossible.sort(() => Math.random() - 0.5);
+    for (let i = 0; i < count && shuffled.length > 0; i++) {
+      questions.push({ ...shuffled[i % shuffled.length] });
     }
   }
 
@@ -1671,12 +2001,40 @@ function generateQuizQuestions(count, isDaily = false) {
 function openQuizModal() {
   const modal = document.getElementById('quizOverlay');
   if (modal) modal.classList.remove('hidden');
+
+  document.getElementById('quizActiveView').classList.remove('hidden');
+  document.getElementById('quizFooterActive').classList.remove('hidden');
+  document.getElementById('quizSummaryView').classList.add('hidden');
+  document.getElementById('quizFooterSummary').classList.add('hidden');
+
   renderCurrentQuestion();
 }
 
 function closeQuiz() {
   const modal = document.getElementById('quizOverlay');
   if (modal) modal.classList.add('hidden');
+  renderTopicsGrid();
+}
+
+function updateHintButtonUI() {
+  const hintBtn = document.getElementById('hintBtn');
+  const hintLabel = document.getElementById('hintBtnLabel');
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  if (!hintBtn || !hintLabel || !q) return;
+
+  const totalHints = (q.hints && q.hints.length) || 0;
+  const used = currentQuiz.hintsUsedForQuestion;
+
+  if (used >= totalHints) {
+    hintBtn.disabled = true;
+    hintLabel.innerText = `Geen hints meer (${used}/${totalHints})`;
+  } else if (appState.xp < 2) {
+    hintBtn.disabled = true;
+    hintLabel.innerText = `Hint (-2 XP)`;
+  } else {
+    hintBtn.disabled = false;
+    hintLabel.innerText = `Hint ${used + 1}/${totalHints} (-2 XP)`;
+  }
 }
 
 function renderCurrentQuestion() {
@@ -1688,14 +2046,26 @@ function renderCurrentQuestion() {
 
   currentQuiz.state = 'answering';
   currentQuiz.selected = null;
-  currentQuiz.usedHint = false;
+  currentQuiz.hintsUsedForQuestion = 0;
 
   document.getElementById('quizCounter').innerText = `${currentQuiz.currentIndex + 1} / ${currentQuiz.questions.length}`;
   document.getElementById('quizTopicBadge').innerText = q.topicBadge;
+
+  const retryBadge = document.getElementById('quizRetryBadge');
+  if (retryBadge) {
+    if (q.isRetry) retryBadge.classList.remove('hidden');
+    else retryBadge.classList.add('hidden');
+  }
+
+  document.getElementById('quizQuestionText').innerText = q.isEnding ? 'Wat is de gevraagde uitgang / kenletter:' : 'Wat is de Latijnse vorm van:';
   document.getElementById('quizStemWord').innerText = q.stem;
   document.getElementById('quizFormDemand').innerText = q.demand;
 
-  document.getElementById('quizHintBox').classList.add('hidden');
+  const hintBox = document.getElementById('quizHintBox');
+  hintBox.innerHTML = '';
+  hintBox.classList.add('hidden');
+  updateHintButtonUI();
+
   document.getElementById('quizFeedbackBox').classList.add('hidden');
 
   const pct = ((currentQuiz.currentIndex) / currentQuiz.questions.length) * 100;
@@ -1709,12 +2079,7 @@ function renderCurrentQuestion() {
     optsContainer.classList.remove('hidden');
     typingContainer.classList.add('hidden');
     
-    const options = [q.correctAnswer];
-    while (options.length < 4) {
-      let distractor = generateDistractor(q.correctAnswer);
-      if (!options.includes(distractor)) options.push(distractor);
-    }
-    options.sort(() => Math.random() - 0.5);
+    const options = buildSmartDistractors(q);
 
     optsContainer.innerHTML = '';
     options.forEach((opt, idx) => {
@@ -1731,22 +2096,12 @@ function renderCurrentQuestion() {
     if (typingInput) {
       typingInput.value = '';
       typingInput.disabled = false;
-      setTimeout(() => typingInput.focus(), 100);
+      setTimeout(() => typingInput.focus(), 80);
     }
   }
 
   const actionBtn = document.getElementById('quizActionBtn');
   if (actionBtn) actionBtn.innerText = 'Controleer';
-}
-
-function generateDistractor(answer) {
-  const dummyEndings = ['a', 'ae', 'am', 'is', 'um', 'os', 'es', 'ibus', 'o', 'i', 'or', 'tur', 'mus', 'nt', 'bat', 'vit'];
-  if (answer.startsWith('-')) {
-    return '-' + dummyEndings[Math.floor(Math.random() * dummyEndings.length)];
-  }
-  const ending = dummyEndings[Math.floor(Math.random() * dummyEndings.length)];
-  const base = answer.substring(0, Math.max(2, answer.length - 2));
-  return base + ending;
 }
 
 function selectMcOption(opt, btn) {
@@ -1760,18 +2115,46 @@ function selectMcOption(opt, btn) {
 }
 
 function useHint() {
-  if (currentQuiz.usedHint) return;
+  if (currentQuiz.state !== 'answering') return;
   const q = currentQuiz.questions[currentQuiz.currentIndex];
   if (!q || !q.hints) return;
 
-  currentQuiz.usedHint = true;
+  const idx = currentQuiz.hintsUsedForQuestion;
+  if (idx >= q.hints.length || appState.xp < 2) return;
+
+  currentQuiz.hintsUsedForQuestion++;
   appState.xp = Math.max(0, appState.xp - 2);
   saveProgress();
   updateRankAndThemeUI();
+  updateHintButtonUI();
 
   const hintBox = document.getElementById('quizHintBox');
-  hintBox.innerText = `💡 Hint: ${q.hints[0]}`;
+  const p = document.createElement('p');
+  p.innerHTML = `<strong>💡 Hint ${idx + 1}:</strong> ${q.hints[idx]}`;
+  hintBox.appendChild(p);
   hintBox.classList.remove('hidden');
+}
+
+function isAnswerMatch(userAns, correctAns) {
+  const cleanUser = userAns.trim().toLowerCase();
+  const cleanCorrect = correctAns.trim().toLowerCase();
+  if (!cleanUser) return false;
+  if (cleanUser === cleanCorrect) return true;
+
+  // Ondersteun alternatieven met '/' zoals "ii / ei" of "-r / -or"
+  const parts = cleanCorrect.split('/').map(s => s.trim());
+  return parts.some(p => p === cleanUser);
+}
+
+function recordTopicMastery(topicId, isCorrect) {
+  if (!topicId) return;
+  if (!appState.mastery[topicId]) {
+    appState.mastery[topicId] = { correct: 0, total: 0 };
+  }
+  appState.mastery[topicId].total += 1;
+  if (isCorrect) {
+    appState.mastery[topicId].correct += 1;
+  }
 }
 
 function handleQuizAction() {
@@ -1782,14 +2165,26 @@ function handleQuizAction() {
     if (currentQuiz.mode === 'mc') {
       if (!currentQuiz.selected) return;
       userAns = currentQuiz.selected;
+      document.querySelectorAll('.quiz-option-btn').forEach(b => {
+        b.disabled = true;
+        if (b.firstElementChild && isAnswerMatch(b.firstElementChild.textContent, q.correctAnswer)) {
+          b.classList.add('border-emerald-500', 'bg-emerald-50');
+        }
+      });
     } else {
       const input = document.getElementById('typingAnswerInput');
       if (!input || !input.value.trim()) return;
       userAns = input.value.trim();
+      input.disabled = true;
     }
 
-    const isCorrect = userAns.toLowerCase() === q.correctAnswer.toLowerCase();
+    const isCorrect = isAnswerMatch(userAns, q.correctAnswer);
     currentQuiz.state = 'feedback';
+
+    // Voortgang bijwerken op eerste poging
+    if (!q.isRetry) {
+      recordTopicMastery(q.topicId, isCorrect);
+    }
 
     const fbBox = document.getElementById('quizFeedbackBox');
     const fbTitle = document.getElementById('quizFeedbackTitle');
@@ -1799,17 +2194,45 @@ function handleQuizAction() {
     fbBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-100', 'text-red-900');
 
     if (isCorrect) {
-      currentQuiz.score++;
+      if (!q.isRetry) {
+        currentQuiz.firstTryScore++;
+      }
       playSound('correct');
       fbBox.classList.add('bg-emerald-100', 'text-emerald-900');
       fbTitle.innerText = 'Goed gedaan! Optime!';
-      fbDetail.innerText = `Je antwoord "${userAns}" is juist. (+5 XP)`;
-      appState.xp += 5;
+      const xpGain = q.isRetry ? 2 : 5;
+      fbDetail.innerText = `Je antwoord "${userAns}" is juist. (+${xpGain} XP)`;
+      appState.xp += xpGain;
+      currentQuiz.earnedXp += xpGain;
     } else {
       playSound('wrong');
+      const quizBox = document.getElementById('quizBox');
+      if (quizBox) {
+        quizBox.classList.remove('animate-shake');
+        void quizBox.offsetWidth;
+        quizBox.classList.add('animate-shake');
+      }
+
       fbBox.classList.add('bg-red-100', 'text-red-900');
-      fbTitle.innerText = 'Helaas, niet juist.';
+      fbTitle.innerText = 'Helaas, niet juist. (Komt aan het eind terug!)';
       fbDetail.innerText = `Het juiste antwoord was: "${q.correctAnswer}". Jouw antwoord: "${userAns}".`;
+
+      // Registreer voor eindoverzicht (als het nog niet geregistreerd was)
+      if (!q.isRetry) {
+        currentQuiz.mistakes.push({
+          topicBadge: q.topicBadge,
+          demand: q.demand,
+          userAnswer: userAns,
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation
+        });
+      }
+
+      // Voeg herhalingsvraag toe aan het einde van de huidige sessie
+      currentQuiz.questions.push({
+        ...q,
+        isRetry: true
+      });
     }
 
     fbExpl.innerText = q.explanation || '';
@@ -1817,7 +2240,9 @@ function handleQuizAction() {
     updateRankAndThemeUI();
 
     const actionBtn = document.getElementById('quizActionBtn');
-    if (actionBtn) actionBtn.innerText = 'Volgende Vraag';
+    if (actionBtn) {
+      actionBtn.innerText = (currentQuiz.currentIndex + 1 >= currentQuiz.questions.length) ? 'Bekijk Resultaat' : 'Volgende Vraag';
+    }
 
   } else if (currentQuiz.state === 'feedback') {
     currentQuiz.currentIndex++;
@@ -1826,25 +2251,68 @@ function handleQuizAction() {
 }
 
 function finishQuiz() {
-  const total = currentQuiz.questions.length;
-  const score = currentQuiz.score;
+  currentQuiz.state = 'summary';
+  document.getElementById('quizProgressBar').style.width = '100%';
 
   if (currentQuiz.isDaily) {
     const today = getTodayString();
+    const yesterday = getYesterdayString();
+    if (appState.lastDailyDate === yesterday) {
+      appState.streak += 1;
+    } else if (appState.lastDailyDate !== today) {
+      appState.streak = 1;
+    }
     appState.lastDailyDate = today;
     appState.xp += 50;
-    appState.streak += 1;
+    currentQuiz.earnedXp += 50;
     saveProgress();
     updateRankAndThemeUI();
-    celebrateRankUp(getRankIndex(appState.xp));
+    launchConfetti();
   }
 
-  alert(`Quiz voltooid!\nScore: ${score} / ${total}\nJe hebt extra XP verdiend!`);
-  closeQuiz();
-}
+  // Toon het overzichtsscherm in de modal in plaats van alert()
+  document.getElementById('quizActiveView').classList.add('hidden');
+  document.getElementById('quizFooterActive').classList.add('hidden');
+  document.getElementById('quizSummaryView').classList.remove('hidden');
+  document.getElementById('quizFooterSummary').classList.remove('hidden');
 
-function getTodayString() {
-  return new Date().toISOString().split('T')[0];
+  document.getElementById('summaryTitle').innerText = currentQuiz.isDaily ? 'Dagelijkse Challenge Voltooid!' : 'Oefening Voltooid!';
+  document.getElementById('summarySubtitle').innerText = currentQuiz.isDaily
+    ? `Je streak staat nu op ${appState.streak} dag${appState.streak === 1 ? '' : 'en'}! (+50 XP bonus)`
+    : 'Optime! Alle vragen (inclusief eventuele herhalingen) zijn afgerond.';
+
+  document.getElementById('summaryScoreVal').innerText = `${currentQuiz.firstTryScore} / ${currentQuiz.initialCount}`;
+  document.getElementById('summaryXpVal').innerText = `+${currentQuiz.earnedXp} XP`;
+  document.getElementById('summaryRetryVal').innerText = `${currentQuiz.mistakes.length}x`;
+
+  const restartBtn = document.getElementById('summaryRestartBtn');
+  if (restartBtn) {
+    if (currentQuiz.isDaily) restartBtn.classList.add('hidden');
+    else restartBtn.classList.remove('hidden');
+  }
+
+  const mistakesSection = document.getElementById('summaryMistakesSection');
+  const mistakesList = document.getElementById('summaryMistakesList');
+  mistakesList.innerHTML = '';
+
+  if (currentQuiz.mistakes.length > 0) {
+    mistakesSection.classList.remove('hidden');
+    currentQuiz.mistakes.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl bg-red-50/80 border border-red-200 text-xs space-y-1';
+      row.innerHTML = `
+        <div class="flex items-center justify-between font-bold text-stone-900">
+          <span>${m.topicBadge} — <span class="text-roman-red">${m.demand}</span></span>
+          <span class="text-emerald-700 font-serif text-sm">Juist: ${m.correctAnswer}</span>
+        </div>
+        <div class="text-stone-600">Jouw eerste antwoord: <span class="line-through text-red-700">${m.userAnswer}</span></div>
+        <div class="text-[11px] text-stone-500 italic">${m.explanation}</div>
+      `;
+      mistakesList.appendChild(row);
+    });
+  } else {
+    mistakesSection.classList.add('hidden');
+  }
 }
 
 function updateDailyStatusBox() {
@@ -1874,8 +2342,11 @@ function startDailyChallenge() {
   if (appState.lastDailyDate === getTodayString()) return;
 
   currentQuiz.questions = generateQuizQuestions(5, true);
+  currentQuiz.initialCount = currentQuiz.questions.length;
   currentQuiz.currentIndex = 0;
-  currentQuiz.score = 0;
+  currentQuiz.firstTryScore = 0;
+  currentQuiz.earnedXp = 0;
+  currentQuiz.mistakes = [];
   currentQuiz.isDaily = true;
 
   openQuizModal();
@@ -1885,6 +2356,7 @@ function startDailyChallenge() {
 document.addEventListener('keydown', (e) => {
   const modal = document.getElementById('quizOverlay');
   if (modal && !modal.classList.contains('hidden') && e.key === 'Enter') {
+    if (currentQuiz.state === 'summary') return;
     e.preventDefault();
     handleQuizAction();
   }
